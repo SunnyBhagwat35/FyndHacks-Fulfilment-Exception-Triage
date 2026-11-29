@@ -1,0 +1,69 @@
+{
+  "as_of": "2026-11-28T04:30:00Z",
+  "counts": {
+    "open": 11,
+    "overdue": 5,
+    "at_risk": 4,
+    "on_track": 2
+  },
+  "action_queue": [
+    {
+      "order_id": "ORD101",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T02:30:00Z",
+      "classification": "overdue"
+    },
+    {
+      "order_id": "ORD102",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T03:00:00Z",
+      "classification": "overdue"
+    },
+    {
+      "order_id": "ORD116",
+      "status": "shipped",
+      "promised_dispatch": "2026-11-28T04:10:00Z",
+      "classification": "overdue"
+    },
+    {
+      "order_id": "ORD113",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T04:15:00Z",
+      "classification": "overdue"
+    },
+    {
+      "order_id": "ORD103",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T04:29:59Z",
+      "classification": "overdue"
+    },
+    {
+      "order_id": "ORD104",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T04:30:00Z",
+      "classification": "at_risk"
+    },
+    {
+      "order_id": "ORD107",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T05:30:00Z",
+      "classification": "at_risk"
+    },
+    {
+      "order_id": "ORD108",
+      "status": "processing",
+      "promised_dispatch": "2026-11-28T05:30:00Z",
+      "classification": "at_risk"
+    },
+    {
+      "order_id": "ORD105",
+      "status": "packed",
+      "promised_dispatch": "2026-11-28T06:30:00Z",
+      "classification": "at_risk"
+    }
+  ],
+  "data_quality": {
+    "quarantined_records": 10,
+    "unmatched_events": 1
+  }
+}

@@ -9,11 +9,12 @@ import hashlib
 import json
 import os
 import sqlite3
+from collections.abc import Iterator
 from enum import Enum
 from pathlib import Path
 
-from app.models import Order, ShipmentEvent
-from app.timeutil import to_db
+from app.models import Order, OrderState, ShipmentEvent
+from app.timeutil import from_db, to_db
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS orders (
@@ -116,6 +117,49 @@ def add_quarantine(conn: sqlite3.Connection, source: str, record: dict, reason: 
         "INSERT OR IGNORE INTO quarantine (fingerprint, source, reason, record) VALUES (?, ?, ?, ?)",
         (_digest(source, payload, reason), source, reason, payload),
     )
+
+
+def order_states(conn: sqlite3.Connection) -> Iterator[OrderState]:
+    """Stream every order with its earliest trusted dispatch time (None if none).
+
+    "Trusted" means event_type is 'dispatched' and the event_id is not conflicted.
+    Events for unknown order IDs never match an order here, so they cannot affect
+    any count. The result does not depend on as_of; the time rules live in triage.
+    """
+    cursor = conn.execute(
+        """
+        SELECT o.order_id, o.status, o.promised_dispatch,
+               (SELECT MIN(e.event_time) FROM shipment_events e
+                 WHERE e.order_id = o.order_id
+                   AND e.event_type = 'dispatched' AND e.conflicted = 0) AS first_dispatch_at
+        FROM orders o
+        """
+    )
+    for row in cursor:
+        first_dispatch = row["first_dispatch_at"]
+        yield OrderState(
+            order_id=row["order_id"],
+            status=row["status"],
+            promised_dispatch=from_db(row["promised_dispatch"]),
+            first_dispatch_at=from_db(first_dispatch) if first_dispatch else None,
+        )
+
+
+def list_quarantine(
+    conn: sqlite3.Connection, source: str | None = None, limit: int = 100, offset: int = 0
+) -> tuple[int, list[dict]]:
+    """One page of quarantined records in ingestion order, plus the total matching count."""
+    where, params = ("WHERE source = ?", [source]) if source else ("", [])
+    total = conn.execute(f"SELECT COUNT(*) FROM quarantine {where}", params).fetchone()[0]
+    rows = conn.execute(
+        f"SELECT source, reason, record FROM quarantine {where} ORDER BY id LIMIT ? OFFSET ?",
+        [*params, limit, offset],
+    ).fetchall()
+    items = [
+        {"source": row["source"], "reason": row["reason"], "record": json.loads(row["record"])}
+        for row in rows
+    ]
+    return total, items
 
 
 def totals(conn: sqlite3.Connection) -> dict[str, int]:

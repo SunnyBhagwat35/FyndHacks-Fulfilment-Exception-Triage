@@ -27,3 +27,8 @@ def to_db(moment: datetime) -> str:
 
 def from_db(text: str) -> datetime:
     return datetime.fromisoformat(text)
+
+
+def format_utc(moment: datetime) -> str:
+    """API output form: UTC with a Z suffix, e.g. 2026-11-28T04:30:00Z."""
+    return moment.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")

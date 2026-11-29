@@ -17,3 +17,13 @@ class ShipmentEvent:
     order_id: str
     event_type: str  # trimmed, lower-cased
     event_time: datetime
+
+
+@dataclass(frozen=True)
+class OrderState:
+    """An order plus the one fact triage needs from the events feed."""
+
+    order_id: str
+    status: str
+    promised_dispatch: datetime
+    first_dispatch_at: datetime | None  # earliest trusted dispatch event, if any
