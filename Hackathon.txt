@@ -1,0 +1,20 @@
+Below is the hackathon problem i am participating into. which we are building with fastapi to keep it simple. we could have select django also but i think fastapi would be much nice choice since we just need few things
+
+
+```
+Fulfilment Exception Triage API
+
+Scenario
+An operations lead receives order and shipment feeds with duplicates, late arrivals, and invalid rows. They need a reliable queue that answers: which orders are already late, which are about to miss dispatch, and which need no intervention?
+
+Your task
+1. Build a Python ingestion flow. Create two synthetic CSV or JSON feeds. Orders should include order ID, status, and promised dispatch time. Shipment events should include event ID, order ID, event type, and event time. Normalise timestamps with timezone offsets. Deduplicate events by event ID and quarantine invalid records with a reason without stopping the batch.
+2. Classify at a fixed reference time. Use a caller-supplied as_of timestamp, not the current time. Exclude cancelled orders and orders with a valid dispatch event at or before as_of. For the rest: overdue if the promised time is earlier than as_of; at risk if it falls from as_of through exactly two hours later; otherwise on track. Future shipment events do not remove an order from the queue. Document how you handle unknown order IDs and conflicting duplicate events.
+3. Expose results via REST. Return an action queue with overdue orders first, then at-risk orders. Within each group, sort by earliest promised dispatch time, then by order ID. Also return counts for open, overdue, at-risk, and on-track orders.
+4. Prove repeatability. Reprocess the same feeds without inflating counts. Test both time boundaries, a duplicate dispatch event, a future dispatch event, and a malformed row that must not block valid records.
+
+What to submit
+Source code, both sample feeds, a README with ingest and API commands, one sample API response, and automated tests. Include a short explanation of your data-quality decisions.
+How we’ll evaluate
+Correct classifications, reproducible output, sensible handling of bad data, and a clean API. No ML, dashboard, streaming system, or external data source required.
+```
